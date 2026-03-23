@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Dark blue background -->
+  <rect width="200" height="200" fill="#1a2b4d"/>
+  
+  <!-- Shield -->
+  <path d="M 100 30 L 155 55 L 155 110 Q 155 140 100 165 Q 45 140 45 110 L 45 55 Z" 
+        fill="none" stroke="#d4af37" stroke-width="3"/>
+  
+  <!-- IB Text -->
+  <text x="100" y="115" font-family="Georgia, serif" font-size="60" font-weight="bold" 
+        fill="#d4af37" text-anchor="middle" dominant-baseline="middle">IB</text>
+  
+  <!-- Crown points (simplified) -->
+  <path d="M 70 45 L 75 35 L 80 45 M 100 40 L 105 28 L 110 40 M 130 45 L 135 35 L 140 45" 
+        stroke="#d4af37" stroke-width="2" fill="none"/>
+</svg>

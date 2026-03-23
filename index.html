@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IBRAHIM BUSINESS GROUPS - Admin Panel</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" sizes="57x57" href="/apple-icon-57x57.png">
+<link rel="apple-touch-icon" sizes="60x60" href="/apple-icon-60x60.png">
+<link rel="apple-touch-icon" sizes="72x72" href="/apple-icon-72x72.png">
+<link rel="apple-touch-icon" sizes="76x76" href="/apple-icon-76x76.png">
+<link rel="apple-touch-icon" sizes="114x114" href="/apple-icon-114x114.png">
+<link rel="apple-touch-icon" sizes="120x120" href="/apple-icon-120x120.png">
+<link rel="apple-touch-icon" sizes="144x144" href="/apple-icon-144x144.png">
+<link rel="apple-touch-icon" sizes="152x152" href="/apple-icon-152x152.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-icon-180x180.png">
+<link rel="icon" type="image/png" sizes="192x192"  href="/android-icon-192x192.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="manifest" href="/manifest.json">
+<meta name="msapplication-TileColor" content="#1a2b4d">
+<meta name="msapplication-TileImage" content="/ms-icon-144x144.png">
+<meta name="theme-color" content="#1a2b4d">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="alert-msg" id="alertMsg"></div>
+
+<!-- LOGIN -->
+<div class="login-container" id="loginPage">
+  <div class="login-box">
+    <h2>🏢 Ibrahim Business Groups</h2>
+    <p class="sub">Admin Portal — Sign in to continue</p>
+    <input type="text" id="username" placeholder="Username" onkeydown="if(event.key==='Enter')login()">
+    <input type="password" id="password" placeholder="Password" onkeydown="if(event.key==='Enter')login()">
+    <button onclick="login()">Sign In</button>
+    <p class="login-err" id="loginErr">❌ Invalid username or password</p>
+  </div>
+</div>
+
+<!-- VERIFICATION OVERLAY -->
+<div id="verifyOverlay">
+  <div class="verify-bg-dots" id="verifyBgDots"></div>
+  <div class="verify-card">
+    <div class="verify-user-info" id="verifyUserInfo" style="display:none;">
+      <div class="verify-user-avatar" id="verifyAvatar">A</div>
+      <div>
+        <div class="verify-user-name" id="verifyUserName">Admin</div>
+        <div class="verify-user-role" id="verifyUserRole">Verifying...</div>
+      </div>
+    </div>
+    <div class="verify-lock-wrap">
+      <div class="verify-lock-ring spin" id="vRingOuter"></div>
+      <div class="verify-lock-ring spin2" id="vRingInner"></div>
+      <div class="verify-lock-icon" id="vLockIcon">🔐</div>
+    </div>
+    <div class="verify-title" id="verifyTitle">Verifying Identity</div>
+    <div class="verify-sub" id="verifySub">Please wait while we authenticate your credentials…</div>
+    <div class="verify-steps">
+      <div class="verify-step" id="vstep-0"><div class="step-icon">🔍</div><div class="step-text"><div class="step-label">Checking Credentials</div><div class="step-desc">Validating username & password</div></div><div class="step-spinner"></div><div class="step-status" id="vstep-0-status">⏳</div></div>
+      <div class="verify-step" id="vstep-1"><div class="step-icon">🛡️</div><div class="step-text"><div class="step-label">Verifying Role & Permissions</div><div class="step-desc">Loading access control settings</div></div><div class="step-spinner"></div><div class="step-status" id="vstep-1-status">⏳</div></div>
+      <div class="verify-step" id="vstep-2"><div class="step-icon">🏢</div><div class="step-text"><div class="step-label">Loading Company Data</div><div class="step-desc">Fetching staff, branches & records</div></div><div class="step-spinner"></div><div class="step-status" id="vstep-2-status">⏳</div></div>
+      <div class="verify-step" id="vstep-3"><div class="step-icon">🚀</div><div class="step-text"><div class="step-label">Initialising Dashboard</div><div class="step-desc">Preparing your admin workspace</div></div><div class="step-spinner"></div><div class="step-status" id="vstep-3-status">⏳</div></div>
+    </div>
+    <div class="verify-progress-wrap"><div class="verify-progress-bar" id="verifyBar"></div></div>
+  </div>
+</div>
+
+<!-- CAPTCHA VERIFICATION MODAL -->
+<div class="captcha-modal" id="captchaModal">
+  <div class="captcha-container">
+    <div class="captcha-header">
+      <div class="captcha-icon">🔐</div>
+      <h2>Security Verification</h2>
+      <p>Please solve the CAPTCHA to continue</p>
+    </div>
+    <div class="captcha-display">
+      <canvas id="captchaCanvas" width="300" height="80"></canvas>
+      <button class="captcha-refresh-btn" onclick="generateNewCaptcha()" title="Generate new CAPTCHA">🔄</button>
+    </div>
+    <div class="captcha-input-group">
+      <input type="text" id="captchaInput" class="captcha-input" placeholder="Enter the text above" maxlength="6" onkeydown="if(event.key==='Enter')verifyCaptcha()">
+    </div>
+    <div class="captcha-actions">
+      <button class="captcha-btn-verify" onclick="verifyCaptcha()">Verify CAPTCHA</button>
+    </div>
+    <div class="captcha-error" id="captchaError"></div>
+    <p class="captcha-info">ℹ️ Enter the 6-character code shown above (case-insensitive). Click 🔄 to generate a new code.</p>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div class="admin-panel" id="adminPanel">
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h2>IBRAHIM BUSINESS GROUPS</h2>
+      <span id="sidebarAdminName">Admin Panel</span>
+    </div>
+    <nav>
+      <button onclick="showSection('dashboard')" id="btn-dashboard" class="active"><span class="icon">📊</span> Dashboard</button>
+      <button onclick="showSection('staff')" id="btn-staff"><span class="icon">👥</span> Staff Management</button>
+      <button onclick="showSection('idcards')" id="btn-idcards"><span class="icon">🪪</span> ID Cards</button>
+      <button onclick="showSection('attendance')" id="btn-attendance"><span class="icon">📋</span> Attendance</button>
+      <button onclick="showSection('salary')" id="btn-salary"><span class="icon">💰</span> Salary</button>
+      <button onclick="showSection('branches')" id="btn-branches"><span class="icon">🏢</span> Offices & Branches</button>
+      <button onclick="showSection('admins')" id="btn-admins"><span class="icon">🔐</span> Admin Users</button>
+      <button onclick="showSection('admininfo')" id="btn-admininfo"><span class="icon">ℹ️</span> Admin Info</button>
+      <button onclick="showSection('reports')" id="btn-reports"><span class="icon">📈</span> Reports</button>
+      <button onclick="showSection('rolesaccess')" id="btn-rolesaccess"><span class="icon">🛡️</span> Roles & Access</button>
+    </nav>
+    <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+  </div>
+
+  <div class="main">
+
+    <!-- DASHBOARD -->
+    <div id="dashboard">
+      <div class="page-title">Dashboard Overview</div>
+      <div class="stats-grid">
+        <div class="stat-card c-orange"><div class="stat-icon-col">👥</div><div class="stat-info"><div class="label">Total Staff</div><div class="value" id="totalStaff">0</div></div></div>
+        <div class="stat-card c-blue"><div class="stat-icon-col">✅</div><div class="stat-info"><div class="label">Present Today</div><div class="value" id="totalPresent">0</div></div></div>
+        <div class="stat-card c-red"><div class="stat-icon-col">❌</div><div class="stat-info"><div class="label">Absent Today</div><div class="value" id="totalAbsent">0</div></div></div>
+        <div class="stat-card c-teal"><div class="stat-icon-col">📋</div><div class="stat-info"><div class="label">Attendance Records</div><div class="value" id="totalAtt">0</div></div></div>
+        <div class="stat-card c-purple"><div class="stat-icon-col">💰</div><div class="stat-info"><div class="label">Total Salary Paid</div><div class="value" id="totalSalaryPaid">₹0</div></div></div>
+        <div class="stat-card c-green"><div class="stat-icon-col">📅</div><div class="stat-info"><div class="label">Salary Records</div><div class="value" id="totalSalaryRecords">0</div></div></div>
+        <div class="stat-card c-indigo"><div class="stat-icon-col">🔐</div><div class="stat-info"><div class="label">Total Login Attempts</div><div class="value" id="totalLogins">0</div></div></div>
+        <div class="stat-card c-pink"><div class="stat-icon-col">✔️</div><div class="stat-info"><div class="label">Successful Logins</div><div class="value" id="successLogins">0</div></div></div>
+        <div class="stat-card c-amber"><div class="stat-icon-col">🏢</div><div class="stat-info"><div class="label">Offices / Branches</div><div class="value" id="totalBranches">0</div></div></div>
+      </div>
+    </div>
+
+    <!-- STAFF MANAGEMENT -->
+    <div id="staff" class="hidden">
+      <div class="staff-mgmt-header">
+        <div class="staff-mgmt-header-left">
+          <div class="staff-mgmt-icon">👥</div>
+          <div class="staff-mgmt-title">
+            <h2>Staff Management</h2>
+            <p>Manage all employee profiles, contact info, and records</p>
+          </div>
+        </div>
+        <div class="staff-mgmt-actions">
+          <button class="btn-add-staff-main" onclick="openAddStaffModal()">➕ Add New Staff</button>
+          <button class="btn-id-cards" onclick="showSection('idcards')">🪪 Generate ID Cards</button>
+        </div>
+      </div>
+
+      <div class="staff-stats-row" id="staffStatsRow">
+        <div class="staff-stat s-total"><div class="sv" id="sm-total">0</div><div class="sl">Total Staff</div></div>
+        <div class="staff-stat s-active"><div class="sv" id="sm-active">0</div><div class="sl">Active</div></div>
+        <div class="staff-stat s-inactive"><div class="sv" id="sm-inactive">0</div><div class="sl">Inactive</div></div>
+        <div class="staff-stat s-dept"><div class="sv" id="sm-depts">0</div><div class="sl">Departments</div></div>
+        <div class="staff-stat s-new"><div class="sv" id="sm-new">0</div><div class="sl">Added This Month</div></div>
+      </div>
+
+      <div class="card">
+        <div class="staff-search-bar">
+          <input type="text" id="staffSearch" placeholder="🔍 Search by name, ID, department, phone..." oninput="renderStaffList()">
+          <select id="staffFilterDept" onchange="renderStaffList()"><option value="all">All Departments</option></select>
+          <select id="staffFilterStatus" onchange="renderStaffList()"><option value="all">All Status</option><option value="active">Active</option><option value="inactive">Inactive</option></select>
+          <select id="staffFilterType" onchange="renderStaffList()"><option value="all">All Types</option><option value="fulltime">Full Time</option><option value="parttime">Part Time</option><option value="contract">Contract</option></select>
+          <div class="staff-view-toggle">
+            <button id="viewCardBtn" class="active" onclick="setStaffView('card')" title="Card View">⊞</button>
+            <button id="viewTableBtn" onclick="setStaffView('table')" title="Table View">☰</button>
+          </div>
+        </div>
+        <div id="staffCardView" class="staff-cards-grid"></div>
+        <div id="staffTableView" class="hidden" style="overflow-x:auto;"></div>
+      </div>
+    </div>
+
+    <!-- ID CARDS -->
+    <div id="idcards" class="hidden">
+      <div class="idcard-header">
+        <div class="idcard-header-icon">🪪</div>
+        <div class="idcard-header-text">
+          <h2>Staff ID Card Generator</h2>
+          <p>Generate, preview, and print professional ID cards for all staff members</p>
+        </div>
+      </div>
+      <div class="card">
+        <h3>🎨 ID Card Settings</h3>
+        <div class="idcard-controls">
+          <div>
+            <label>Select Staff</label>
+            <select id="idcardStaffSelect" onchange="renderIDCards()">
+              <option value="all">👥 All Staff Members</option>
+            </select>
+          </div>
+          <div>
+            <label>Card Theme</label>
+            <select id="idcardTheme" onchange="renderIDCards()">
+              <option value="corporate">🔵 Corporate Blue</option>
+              <option value="dark">⚫ Executive Dark</option>
+              <option value="green">🟢 Professional Green</option>
+              <option value="purple">🟣 Royal Purple</option>
+              <option value="red">🔴 Classic Red</option>
+              <option value="teal">🩵 Modern Teal</option>
+              <option value="gold">🟡 Premium Gold</option>
+            </select>
+          </div>
+          <div>
+            <label>Company Name</label>
+            <input type="text" id="idcardCompany" value="Ibrahim Business Groups" oninput="renderIDCards()">
+          </div>
+          <div>
+            <label>Card Subtitle</label>
+            <input type="text" id="idcardSubtitle" value="Employee Identity Card" oninput="renderIDCards()">
+          </div>
+          <div style="flex:0;">
+            <label>&nbsp;</label>
+            <button class="action" onclick="printAllIDCards()" style="display:block;white-space:nowrap;background:#1e293b;">🖨 Print All Cards</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>🪪 ID Card Preview</h3>
+        <div id="idcardGrid" class="idcard-grid"></div>
+        <div id="noIdCardMsg" class="no-data hidden">No staff found. Add staff members first.</div>
+      </div>
+    </div>
+
+    <!-- ATTENDANCE -->
+    <div id="attendance" class="hidden">
+      <div class="page-title">📋 Attendance Management</div>
+      <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:24px;">
+        <div class="stat-card c-blue"><div class="stat-icon-col">👥</div><div class="stat-info"><div class="label">Total Staff</div><div class="value" id="att-total-staff">0</div></div></div>
+        <div class="stat-card c-green"><div class="stat-icon-col">✅</div><div class="stat-info"><div class="label">Present Today</div><div class="value" id="att-present-today">0</div></div></div>
+        <div class="stat-card c-red"><div class="stat-icon-col">❌</div><div class="stat-info"><div class="label">Absent Today</div><div class="value" id="att-absent-today">0</div></div></div>
+        <div class="stat-card c-amber"><div class="stat-icon-col">📊</div><div class="stat-info"><div class="label">Total Records</div><div class="value" id="att-total-records">0</div></div></div>
+      </div>
+
+      <div class="card">
+        <h3>📅 Mark Daily Attendance</h3>
+        <div class="form-grid-3">
+          <div><label>Staff Member *</label><select id="attStaff" style="margin-bottom:0;"></select></div>
+          <div><label>Attendance Date *</label><input type="date" id="attDate" style="margin-bottom:0;" value=""></div>
+          <div><label>Status *</label><select id="attStatus" style="margin-bottom:0;"><option value="">Select Status</option><option value="present">✅ Present</option><option value="absent">❌ Absent</option><option value="leave">🏖️ Leave</option><option value="half-day">⏰ Half Day</option></select></div>
+        </div>
+        <label>Notes (optional)</label>
+        <input type="text" id="attNotes" placeholder="e.g. Sick leave, Approval ID: LV123" style="margin-bottom:0;">
+        <div style="margin-top:14px;display:flex;gap:8px;">
+          <button class="action" onclick="markAttendance()" style="background:#2563eb;">✔️ Mark Attendance</button>
+          <button class="action" onclick="clearAttForm()" style="background:#64748b;">✖️ Clear</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>🔍 Search & Filter Attendance</h3>
+        <div class="filter-bar">
+          <div><label>Staff Member</label><select id="attFilterStaff" onchange="renderAttendanceRecords()"><option value="all">All Staff</option></select></div>
+          <div><label>Status</label><select id="attFilterStatus" onchange="renderAttendanceRecords()"><option value="all">All Status</option><option value="present">✅ Present</option><option value="absent">❌ Absent</option><option value="leave">🏖️ Leave</option><option value="half-day">⏰ Half Day</option></select></div>
+          <div><label>From Date</label><input type="date" id="attFilterFrom" onchange="renderAttendanceRecords()"></div>
+          <div><label>To Date</label><input type="date" id="attFilterTo" onchange="renderAttendanceRecords()"></div>
+          <div style="flex:0;display:flex;gap:8px;flex-wrap:wrap;">
+            <div><label>&nbsp;</label><button class="action" onclick="clearAttendanceFilters()" style="background:#64748b;display:block;">✖ Clear</button></div>
+            <div><label>&nbsp;</label><button class="action" onclick="exportAttendance()" style="display:block;">📥 Export CSV</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>📊 Attendance Records</h3>
+        <div style="overflow-x:auto;">
+          <table class="report-table">
+            <thead><tr><th>#</th><th>Staff Name</th><th>Date</th><th>Status</th><th>Notes</th><th>Actions</th></tr></thead>
+            <tbody id="attendanceList"><tr><td colspan="6" class="no-data">No attendance records found</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>📈 Monthly Attendance Summary</h3>
+        <div style="overflow-x:auto;">
+          <table class="report-table">
+            <thead><tr><th>Staff Name</th><th>Present</th><th>Absent</th><th>Leave</th><th>Half Day</th><th>Attendance %</th></tr></thead>
+            <tbody id="attendanceSummary"><tr><td colspan="6" class="no-data">No data available</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SALARY -->
+    <div id="salary" class="hidden">
+      <div class="page-title">💰 Salary Management</div>
+      <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:24px;">
+        <div class="stat-card c-green"><div class="stat-icon-col">💵</div><div class="stat-info"><div class="label">Total Paid</div><div class="value" id="sal-total-paid">₹0</div></div></div>
+        <div class="stat-card c-blue"><div class="stat-icon-col">📋</div><div class="stat-info"><div class="label">Total Records</div><div class="value" id="sal-total-records">0</div></div></div>
+        <div class="stat-card c-purple"><div class="stat-icon-col">👥</div><div class="stat-info"><div class="label">Staff Paid</div><div class="value" id="sal-staff-count">0</div></div></div>
+        <div class="stat-card c-amber"><div class="stat-icon-col">📊</div><div class="stat-info"><div class="label">Avg Salary</div><div class="value" id="sal-avg-salary">₹0</div></div></div>
+      </div>
+
+      <div class="card">
+        <h3>💳 Add Salary Payment</h3>
+        <div class="form-grid-3">
+          <div><label>Staff Member *</label><select id="salaryStaff" style="margin-bottom:0;"></select></div>
+          <div><label>Salary Amount (₹) *</label><input type="number" id="salaryAmount" placeholder="Enter amount" style="margin-bottom:0;" min="0" step="100"></div>
+          <div><label>Payment Date *</label><input type="date" id="salaryDate" style="margin-bottom:0;" value=""></div>
+        </div>
+        <div class="form-grid-2">
+          <div><label>Payment Method</label><select id="salaryMethod" style="margin-bottom:0;"><option value="bank">🏦 Bank Transfer</option><option value="cash">💵 Cash</option><option value="cheque">📄 Cheque</option><option value="digital">📱 Digital Wallet</option></select></div>
+          <div><label>Payment Status</label><select id="salaryPaymentStatus" style="margin-bottom:0;"><option value="paid">✅ Paid</option><option value="pending">⏳ Pending</option><option value="partial">⚠️ Partial</option></select></div>
+        </div>
+        <label>Notes / Reference (optional)</label>
+        <input type="text" id="salaryNotes" placeholder="e.g. Monthly salary for March 2026, Bonus, etc." style="margin-bottom:0;">
+        <div style="margin-top:14px;display:flex;gap:8px;">
+          <button class="action" onclick="addSalary()" style="background:#2563eb;">💳 Record Payment</button>
+          <button class="action" onclick="clearSalaryForm()" style="background:#64748b;">✖️ Clear</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>🔍 Search & Filter Salary Records</h3>
+        <div class="filter-bar">
+          <div><label>Staff Member</label><select id="salFilterStaff" onchange="renderSalaryRecords()"><option value="all">All Staff</option></select></div>
+          <div><label>Payment Status</label><select id="salFilterStatus" onchange="renderSalaryRecords()"><option value="all">All Status</option><option value="paid">✅ Paid</option><option value="pending">⏳ Pending</option><option value="partial">⚠️ Partial</option></select></div>
+          <div><label>From Date</label><input type="date" id="salFilterFrom" onchange="renderSalaryRecords()"></div>
+          <div><label>To Date</label><input type="date" id="salFilterTo" onchange="renderSalaryRecords()"></div>
+          <div style="flex:0;display:flex;gap:8px;flex-wrap:wrap;">
+            <div><label>&nbsp;</label><button class="action" onclick="clearSalaryFilters()" style="background:#64748b;display:block;">✖ Clear</button></div>
+            <div><label>&nbsp;</label><button class="action" onclick="exportSalary()" style="display:block;">📥 Export CSV</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>📊 Salary Payment Records</h3>
+        <div style="overflow-x:auto;">
+          <table class="report-table">
+            <thead><tr><th>#</th><th>Staff Name</th><th>Amount (₹)</th><th>Payment Date</th><th>Method</th><th>Status</th><th>Notes</th><th>Actions</th></tr></thead>
+            <tbody id="salaryList"><tr><td colspan="8" class="no-data">No salary records found</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>💹 Salary Summary by Staff</h3>
+        <div style="overflow-x:auto;">
+          <table class="report-table">
+            <thead><tr><th>Staff Name</th><th>Department</th><th>No. of Payments</th><th>Total Paid (₹)</th><th>Average Payment (₹)</th><th>Last Payment Date</th></tr></thead>
+            <tbody id="salarySummary"><tr><td colspan="6" class="no-data">No data available</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>📅 Monthly Salary Report</h3>
+        <div style="display:flex;gap:10px;margin-bottom:14px;">
+          <div style="flex:0;"><label style="display:block;margin-bottom:4px;">Select Month</label><input type="month" id="salaryMonth" onchange="renderMonthlySalaryReport()" style="padding:9px 12px;border:1.5px solid #e2e8f0;border-radius:8px;font-family:inherit;font-size:13px;"></div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="report-table">
+            <thead><tr><th>Date</th><th>Staff Name</th><th>Amount (₹)</th><th>Method</th><th>Status</th></tr></thead>
+            <tbody id="monthlySalaryTable"><tr><td colspan="5" class="no-data">No data available</td></tr></tbody>
+            <tfoot><tr><td colspan="2"><strong>Total for Month:</strong></td><td><strong id="monthlyTotal">₹0</strong></td><td colspan="2"></td></tr></tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- BRANCHES -->
+    <div id="branches" class="hidden">
+      <div id="branchListView">
+        <div class="page-title">🏢 Offices & Branches</div>
+        <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);">
+          <div class="stat-card c-slate"><div class="stat-icon-col">🏢</div><div class="stat-info"><div class="label">Total</div><div class="value" id="b-total">0</div></div></div>
+          <div class="stat-card c-amber"><div class="stat-icon-col">🏛</div><div class="stat-info"><div class="label">HQ</div><div class="value" id="b-hq">0</div></div></div>
+          <div class="stat-card c-blue"><div class="stat-icon-col">🏬</div><div class="stat-info"><div class="label">Branches</div><div class="value" id="b-branch">0</div></div></div>
+          <div class="stat-card c-teal"><div class="stat-icon-col">🏪</div><div class="stat-info"><div class="label">Others</div><div class="value" id="b-other">0</div></div></div>
+        </div>
+        <div class="card">
+          <h3>➕ Add New Office / Branch</h3>
+          <div class="form-grid-3">
+            <input type="text" id="bName" placeholder="Office / Branch Name">
+            <select id="bType"><option value="hq">🏛 Headquarters (HQ)</option><option value="branch">🏬 Branch Office</option><option value="office">🏢 Regional Office</option><option value="outlet">🏪 Outlet / Store</option></select>
+            <select id="bStatus"><option value="active">✅ Active</option><option value="inactive">⛔ Inactive</option></select>
+          </div>
+          <div class="form-grid-2">
+            <input type="text" id="bManager" placeholder="Branch Manager Name">
+            <input type="tel" id="bPhone" placeholder="Contact Phone Number">
+          </div>
+          <div class="form-grid-2">
+            <input type="email" id="bEmail" placeholder="Office Email Address">
+            <input type="text" id="bCity" placeholder="City">
+          </div>
+          <textarea id="bAddress" placeholder="Full Address"></textarea>
+          <button class="action" onclick="addBranch()">➕ Add Office / Branch</button>
+        </div>
+        <div class="card"><h3>All Offices & Branches</h3><div class="branch-grid" id="branchGrid"></div></div>
+      </div>
+      <div id="branchDetailView" class="hidden">
+        <button style="background:#1e293b;color:white;border:none;padding:10px 18px;border-radius:8px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;margin-bottom:18px;" onclick="closeBranchDetail()">← Back to All Branches</button>
+        <div id="branchDetailHeader" class="branch-detail-header">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;">
+            <div>
+              <div id="dBranchId" style="font-size:12px;opacity:.7;font-weight:700;letter-spacing:1px;margin-bottom:6px;"></div>
+              <div id="dBranchName" style="font-size:26px;font-weight:700;margin-bottom:4px;"></div>
+              <div id="dBranchType" style="font-size:13px;opacity:.8;"></div>
+            </div>
+            <div id="dBranchStatusBadge"></div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:20px;" id="dBranchInfoGrid"></div>
+        </div>
+        <div class="card">
+          <h3>👤 Add Branch Staff Member</h3>
+          <div class="form-grid-3"><input type="text" id="bsName" placeholder="Full Name"><input type="text" id="bsDesignation" placeholder="Designation / Job Title"><select id="bsRole"><option value="manager">Manager</option><option value="senior">Senior Staff</option><option value="junior">Junior Staff</option><option value="intern">Intern</option></select></div>
+          <div class="form-grid-3"><input type="tel" id="bsPhone" placeholder="Phone Number"><input type="email" id="bsEmail" placeholder="Email Address"><input type="text" id="bsDept" placeholder="Department"></div>
+          <div class="form-grid-2"><input type="text" id="bsAddress" placeholder="Residential Address"><input type="date" id="bsJoinDate"></div>
+          <div class="form-grid-2"><input type="text" id="bsEmergencyContact" placeholder="Emergency Contact Number"><input type="text" id="bsNotes" placeholder="Additional Notes (optional)"></div>
+          <input type="hidden" id="bsActiveBranchId">
+          <button class="action" onclick="addBranchStaff()">➕ Add Staff Member</button>
+        </div>
+        <div class="card"><h3>👥 Branch Staff List</h3><div id="branchStaffList"></div></div>
+      </div>
+    </div>
+
+    <!-- ADMIN USERS -->
+    <div id="admins" class="hidden">
+      <div class="page-title">Admin User Management</div>
+      <div class="card">
+        <h3>➕ Add New Admin User</h3>
+        <div class="form-grid-2">
+          <div><input type="text" id="newAdminName" placeholder="Full Name"><input type="text" id="newAdminUser" placeholder="Username (for login)"></div>
+          <div><input type="password" id="newAdminPass" placeholder="Password"><select id="newAdminRole"><option value="admin">Admin</option><option value="superadmin">Super Admin</option></select></div>
+        </div>
+        <button class="action" onclick="addAdminUser()">➕ Create Admin User</button>
+      </div>
+      <div class="card"><h3>All Admin Users</h3><div class="admin-grid" id="adminUsersList"></div></div>
+    </div>
+
+    <!-- ADMIN INFO -->
+    <div id="admininfo" class="hidden">
+      <div class="page-title">Admin Information</div>
+      <div class="info-header"><div class="info-header-icon">🔐</div><div class="info-header-text"><h2>Admin Credentials Overview</h2><p>Secure summary of all registered admin users and their access details</p></div></div>
+      <div class="info-stats">
+        <div class="info-stat"><div class="is-val" id="is-total">0</div><div class="is-lbl">Total Admins</div></div>
+        <div class="info-stat"><div class="is-val" id="is-super">0</div><div class="is-lbl">Super Admins</div></div>
+        <div class="info-stat"><div class="is-val" id="is-admin">0</div><div class="is-lbl">Regular Admins</div></div>
+        <div class="info-stat"><div class="is-val" id="is-logincount">0</div><div class="is-lbl">Total Logins</div></div>
+      </div>
+      <div class="card">
+        <h3>� Security Settings</h3>
+        <p style="margin-bottom:16px;color:#475569;font-size:13px;">Configure login security policies and session timeouts</p>
+        <button onclick="document.getElementById('securitySettingsModal').classList.add('open')" style="padding:10px 20px;background:#0284c7;color:white;border:none;border-radius:8px;font-weight:600;cursor:pointer;font-size:13px;">⚙️ Configure Security Settings</button>
+      </div>
+      <div class="card">
+        <h3>🚨 Exceeded Login Attempts</h3>
+        <p style="margin-bottom:16px;color:#475569;font-size:13px;">Users who exceeded daily login limit</p>
+        <div style="overflow-x:auto;"><table class="report-table"><thead><tr><th>#</th><th>Username</th><th>Date</th><th>Attempts</th></tr></thead><tbody id="exceededLoginBody"><tr><td colspan="4" class="no-data">Loading...</td></tr></tbody></table></div>
+      </div>
+      <div class="card">
+        <h3>📋 Admin Credentials Table</h3>
+        <div style="overflow-x:auto;"><table class="report-table"><thead><tr><th>#</th><th>Admin ID</th><th>Full Name</th><th>Username</th><th>Password</th><th>Role</th><th>Date Added</th><th>Actions</th></tr></thead><tbody id="adminInfoBody"></tbody></table></div>
+      </div>
+      <div class="card" style="background:#fffbeb;border:1.5px solid #fde68a;"><h3 style="color:#92400e;">⚠️ Security Notice</h3><p style="color:#78350f;font-size:13px;line-height:1.7;">This page contains sensitive login credentials. Regularly update passwords and remove inactive accounts. Review exceeded login attempts regularly.</p></div>
+    </div>
+
+    <!-- REPORTS -->
+    <div id="reports" class="hidden">
+      <div class="page-title">Reports</div>
+      <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:24px;">
+        <div class="stat-card c-indigo"><div class="stat-icon-col">👥</div><div class="stat-info"><div class="label">Total Staff</div><div class="value" id="r-staff">0</div></div></div>
+        <div class="stat-card c-teal"><div class="stat-icon-col">✅</div><div class="stat-info"><div class="label">All-Time Present</div><div class="value" id="r-present">0</div></div></div>
+        <div class="stat-card c-red"><div class="stat-icon-col">❌</div><div class="stat-info"><div class="label">All-Time Absent</div><div class="value" id="r-absent">0</div></div></div>
+        <div class="stat-card c-purple"><div class="stat-icon-col">💰</div><div class="stat-info"><div class="label">Total Salary Paid</div><div class="value" id="r-salary">₹0</div></div></div>
+        <div class="stat-card c-pink"><div class="stat-icon-col">🔐</div><div class="stat-info"><div class="label">Login Attempts</div><div class="value" id="r-logins">0</div></div></div>
+        <div class="stat-card c-sky"><div class="stat-icon-col">🚫</div><div class="stat-info"><div class="label">Failed Logins</div><div class="value" id="r-failed">0</div></div></div>
+      </div>
+      <div class="card">
+        <h3>🔍 Filter & View</h3>
+        <div class="filter-bar">
+          <div><label>Report Type</label><select id="rType" onchange="renderReport()"><option value="login">🔐 Login Activity</option><option value="attendance">📋 Attendance</option><option value="salary">💰 Salary</option><option value="staff">👥 Staff Summary</option><option value="branches">🏢 Branch Summary</option></select></div>
+          <div id="staffFilterWrap"><label>Staff Member</label><select id="rStaff" onchange="renderReport()"><option value="all">All Staff</option></select></div>
+          <div><label>From Date</label><input type="date" id="rFrom" onchange="renderReport()"></div>
+          <div><label>To Date</label><input type="date" id="rTo" onchange="renderReport()"></div>
+          <div style="flex:0;display:flex;gap:8px;flex-wrap:wrap;">
+            <div><label>&nbsp;</label><button class="action" onclick="clearFilters()" style="background:#64748b;display:block;">✖ Clear</button></div>
+            <div><label>&nbsp;</label><button class="action" onclick="window.print()" style="display:block;">🖨 Print</button></div>
+            <div id="clearLoginWrap"><label>&nbsp;</label><button class="action" onclick="clearLoginLog()" style="background:#dc2626;display:block;">🗑 Clear Log</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="card" id="reportCard">
+        <div class="card-header-flex">
+          <h3 id="reportTitle">🔐 Login Activity Report</h3>
+          <button class="btn-expand-report" onclick="toggleReportExpand()" title="Toggle Expand/Collapse">▼</button>
+        </div>
+        <div id="reportTableWrap" style="overflow-x:auto;"></div>
+      </div>
+      <div id="activityLogSection" class="hidden">
+        <div class="activity-header">
+          <div class="activity-header-left"><div class="activity-header-icon">🕵️</div><div class="activity-header-text"><h2>Admin Activity Log</h2><p>Complete audit trail of every action performed by all admin users</p></div></div>
+          <div class="activity-header-actions"><button class="btn-export-log" onclick="exportActivityLog()">📥 Export CSV</button><button class="btn-clear-log" onclick="clearActivityLog()">🗑 Clear All Logs</button></div>
+        </div>
+        <div class="activity-stats" id="activityStats"></div>
+        <div class="card">
+          <h3>🔍 Filter Activity</h3>
+          <div class="activity-filter-row">
+            <div><label>Admin User</label><select id="af-admin" onchange="renderActivityLog()"><option value="all">All Admins</option></select></div>
+            <div><label>Action Type</label><select id="af-type" onchange="renderActivityLog()"><option value="all">All Actions</option><option value="act-add">➕ Add</option><option value="act-edit">✏️ Edit</option><option value="act-delete">🗑 Delete</option><option value="act-login">🔐 Login</option><option value="act-system">⚙️ System</option></select></div>
+            <div><label>Section</label><select id="af-section" onchange="renderActivityLog()"><option value="all">All Sections</option><option value="Staff">Staff</option><option value="Attendance">Attendance</option><option value="Salary">Salary</option><option value="Branches">Branches</option><option value="Admin Users">Admin Users</option><option value="Roles & Access">Roles & Access</option><option value="System">System</option></select></div>
+            <div><label>From Date</label><input type="date" id="af-from" onchange="renderActivityLog()"></div>
+            <div><label>To Date</label><input type="date" id="af-to" onchange="renderActivityLog()"></div>
+            <div style="flex:0;"><label>&nbsp;</label><button class="action" onclick="clearActivityFilters()" style="background:#64748b;display:block;white-space:nowrap;">✖ Clear</button></div>
+          </div>
+          <div id="activityLogBody"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROLES & ACCESS -->
+    <div id="rolesaccess" class="hidden">
+      <div class="page-title">🛡️ Roles & Access Settings</div>
+      <div class="roles-header"><div class="roles-header-icon">🛡️</div><div class="roles-header-text"><h2>Role-Based Access Control</h2><p>Configure page access permissions for each admin role.</p></div></div>
+      <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:24px;">
+        <div class="stat-card c-purple"><div class="stat-icon-col">🛡️</div><div class="stat-info"><div class="label">Total Roles</div><div class="value" id="ra-total-roles">2</div></div></div>
+        <div class="stat-card c-indigo"><div class="stat-icon-col">⭐</div><div class="stat-info"><div class="label">Super Admins</div><div class="value" id="ra-superadmins">0</div></div></div>
+        <div class="stat-card c-blue"><div class="stat-icon-col">👤</div><div class="stat-info"><div class="label">Admins</div><div class="value" id="ra-admins">0</div></div></div>
+        <div class="stat-card c-teal"><div class="stat-icon-col">🎭</div><div class="stat-info"><div class="label">Custom Roles</div><div class="value" id="ra-custom">0</div></div></div>
+      </div>
+      <div class="roles-grid" id="rolePermCards"></div>
+      <div class="card"><h3>📊 Access Matrix</h3><div style="overflow-x:auto;"><table class="access-matrix" id="accessMatrix"><thead><tr id="matrixHeader"><th>Page / Section</th></tr></thead><tbody id="matrixBody"></tbody></table></div></div>
+      <div class="card">
+        <h3>🎭 Custom Roles</h3>
+        <div style="margin-bottom:16px;"><button class="action" onclick="openCustomRoleModal()">➕ Create Custom Role</button></div>
+        <div class="custom-roles-list" id="customRolesList"></div>
+      </div>
+      <div class="card">
+        <h3>🔒 Global Security Settings</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+          <div class="perm-item"><div class="perm-left"><span class="perm-icon">🔑</span><div><div class="perm-name">Force Password Change on First Login</div><div class="perm-desc">New admins must change password on first login</div></div></div><label class="toggle-switch"><input type="checkbox" id="sec-forcePass" onchange="saveSecuritySettings()"><span class="toggle-slider"></span></label></div>
+          <div class="perm-item"><div class="perm-left"><span class="perm-icon">⏱️</span><div><div class="perm-name">Session Timeout Warning</div><div class="perm-desc">Show inactivity warning after 30 minutes</div></div></div><label class="toggle-switch"><input type="checkbox" id="sec-sessionTimeout" onchange="saveSecuritySettings()"><span class="toggle-slider"></span></label></div>
+          <div class="perm-item"><div class="perm-left"><span class="perm-icon">🚫</span><div><div class="perm-name">Lock Account After 5 Failed Logins</div></div></div><label class="toggle-switch"><input type="checkbox" id="sec-lockout" onchange="saveSecuritySettings()"><span class="toggle-slider"></span></label></div>
+          <div class="perm-item"><div class="perm-left"><span class="perm-icon">📝</span><div><div class="perm-name">Audit Log (Track All Admin Actions)</div></div></div><label class="toggle-switch"><input type="checkbox" id="sec-auditLog" onchange="saveSecuritySettings()"><span class="toggle-slider"></span></label></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="addStaffModal">
+  <div class="modal-box" style="width:620px;">
+    <h3>➕ Add New Staff Member</h3>
+    <p class="msub">Fill in the complete profile details for the new employee.</p>
+    <div class="form-grid-2">
+      <div>
+        <label>Full Name *</label><input type="text" id="sName" placeholder="Full Name">
+        <label>Department *</label><input type="text" id="sDept" placeholder="e.g. Finance, HR, IT">
+        <label>Designation / Job Title</label><input type="text" id="sDesignation" placeholder="e.g. Senior Accountant">
+        <label>Employment Type</label><select id="sEmpType"><option value="fulltime">Full Time</option><option value="parttime">Part Time</option><option value="contract">Contract</option></select>
+        <label>Status</label><select id="sStatus"><option value="active">Active</option><option value="inactive">Inactive</option></select>
+      </div>
+      <div>
+        <label>Phone Number</label><input type="tel" id="sPhone" placeholder="Phone">
+        <label>Email Address</label><input type="email" id="sEmail" placeholder="Email">
+        <label>Date of Joining</label><input type="date" id="sJoinDate">
+        <label>Date of Birth</label><input type="date" id="sDob">
+        <label>Base Salary (₹)</label><input type="number" id="sBaseSalary" placeholder="Monthly Salary">
+      </div>
+    </div>
+    <label>Address</label><input type="text" id="sAddress" placeholder="Residential Address">
+    <label>Emergency Contact</label><input type="text" id="sEmergency" placeholder="Emergency Contact">
+    <label>Photo (optional)</label><input type="file" id="sPhoto" accept="image/*">
+    <label>Notes</label><input type="text" id="sNotes" placeholder="Additional notes">
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('addStaffModal')">Cancel</button>
+      <button class="btn-save" onclick="addStaffFull()">➕ Add Staff</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="editStaffModal">
+  <div class="modal-box" style="width:620px;">
+    <h3>✏️ Edit Staff Member</h3>
+    <p class="msub">Update the employee's profile information.</p>
+    <input type="hidden" id="editStaffIdx">
+    <div class="form-grid-2">
+      <div>
+        <label>Full Name *</label><input type="text" id="esName">
+        <label>Department *</label><input type="text" id="esDept">
+        <label>Designation</label><input type="text" id="esDesignation">
+        <label>Employment Type</label><select id="esEmpType"><option value="fulltime">Full Time</option><option value="parttime">Part Time</option><option value="contract">Contract</option></select>
+        <label>Status</label><select id="esStatus"><option value="active">Active</option><option value="inactive">Inactive</option></select>
+      </div>
+      <div>
+        <label>Phone</label><input type="tel" id="esPhone">
+        <label>Email</label><input type="email" id="esEmail">
+        <label>Date of Joining</label><input type="date" id="esJoinDate">
+        <label>Date of Birth</label><input type="date" id="esDob">
+        <label>Base Salary (₹)</label><input type="number" id="esBaseSalary">
+      </div>
+    </div>
+    <label>Address</label><input type="text" id="esAddress">
+    <label>Emergency Contact</label><input type="text" id="esEmergency">
+    <label>Update Photo (leave blank to keep current)</label><input type="file" id="esPhoto" accept="image/*">
+    <label>Notes</label><input type="text" id="esNotes">
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('editStaffModal')">Cancel</button>
+      <button class="btn-save" onclick="saveStaffEdit()">💾 Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="viewStaffModal">
+  <div class="modal-box" style="width:560px;">
+    <h3>👤 Staff Profile</h3>
+    <p class="msub">Complete employee details</p>
+    <div id="viewStaffContent"></div>
+    <div class="modal-actions" style="margin-top:16px;">
+      <button class="btn-cancel" style="flex:none;padding:10px 24px;" onclick="closeModal('viewStaffModal')">Close</button>
+      <button class="btn-save" id="viewStaffEditBtn" style="flex:none;padding:10px 24px;">✏️ Edit Profile</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="editAdminModal">
+  <div class="modal-box"><h3>✏️ Edit Admin User</h3><p class="msub">Update the details for this admin account.</p><input type="hidden" id="editAdminIdx"><label>Full Name</label><input type="text" id="editAdminName"><label>Username</label><input type="text" id="editAdminUser"><label>Password (leave blank to keep current)</label><input type="password" id="editAdminPass" placeholder="New password"><label>Role</label><select id="editAdminRole"><option value="admin">Admin</option><option value="superadmin">Super Admin</option></select><div class="modal-actions"><button class="btn-cancel" onclick="closeModal('editAdminModal')">Cancel</button><button class="btn-save" onclick="saveAdminEdit()">💾 Save Changes</button></div></div>
+</div>
+
+<div class="modal-overlay" id="editBranchModal">
+  <div class="modal-box"><h3>✏️ Edit Office / Branch</h3><p class="msub">Update the details for this office or branch.</p><input type="hidden" id="editBranchId"><label>Name</label><input type="text" id="editBranchName"><label>Type</label><select id="editBranchType"><option value="hq">🏛 HQ</option><option value="branch">🏬 Branch Office</option><option value="office">🏢 Regional Office</option><option value="outlet">🏪 Outlet / Store</option></select><label>Status</label><select id="editBranchStatus"><option value="active">✅ Active</option><option value="inactive">⛔ Inactive</option></select><label>Manager</label><input type="text" id="editBranchManager"><label>Phone</label><input type="tel" id="editBranchPhone"><label>Email</label><input type="email" id="editBranchEmail"><label>City</label><input type="text" id="editBranchCity"><label>Full Address</label><textarea id="editBranchAddress"></textarea><div class="modal-actions"><button class="btn-cancel" onclick="closeModal('editBranchModal')">Cancel</button><button class="btn-save" onclick="saveBranchEdit()">💾 Save</button></div></div>
+</div>
+
+<div class="modal-overlay" id="editBStaffModal">
+  <div class="modal-box"><h3>✏️ Edit Branch Staff</h3><p class="msub">Update personal details and role information.</p><input type="hidden" id="ebsIdx"><input type="hidden" id="ebsBranchId"><label>Full Name</label><input type="text" id="ebsName"><label>Designation</label><input type="text" id="ebsDesignation"><label>Role</label><select id="ebsRole"><option value="manager">Manager</option><option value="senior">Senior Staff</option><option value="junior">Junior Staff</option><option value="intern">Intern</option></select><label>Phone</label><input type="tel" id="ebsPhone"><label>Email</label><input type="email" id="ebsEmail"><label>Department</label><input type="text" id="ebsDept"><label>Address</label><input type="text" id="ebsAddress"><label>Join Date</label><input type="date" id="ebsJoinDate"><label>Emergency Contact</label><input type="text" id="ebsEmergency"><label>Notes</label><input type="text" id="ebsNotes"><div class="modal-actions"><button class="btn-cancel" onclick="closeModal('editBStaffModal')">Cancel</button><button class="btn-save" onclick="saveBStaffEdit()">💾 Save</button></div></div>
+</div>
+
+<div class="modal-overlay" id="viewBStaffModal">
+  <div class="modal-box"><h3>👤 Staff Details</h3><p class="msub">Complete personal and role information</p><div id="viewBStaffContent"></div><div class="modal-actions" style="margin-top:16px;"><button class="btn-cancel" style="flex:none;padding:10px 24px;" onclick="closeModal('viewBStaffModal')">Close</button></div></div>
+</div>
+
+<div class="modal-overlay" id="customRoleModal">
+  <div class="modal-box" style="width:560px;"><h3>🎭 Create Custom Role</h3><p class="msub">Define a new role with specific page permissions.</p><input type="hidden" id="customRoleEditIdx"><label>Role Name</label><input type="text" id="crName" placeholder="e.g. HR Manager"><label>Description</label><input type="text" id="crDesc" placeholder="Brief description"><label>Badge Color</label><select id="crColor"><option value="#2563eb,#dbeafe,#1e40af">Blue</option><option value="#7c3aed,#ede9fe,#5b21b6">Purple</option><option value="#16a34a,#dcfce7,#14532d">Green</option><option value="#d97706,#fef3c7,#92400e">Amber</option><option value="#dc2626,#fee2e2,#7f1d1d">Red</option><option value="#0d9488,#ccfbf1,#134e4a">Teal</option></select><label>Page Permissions:</label><div class="modal-perm-grid" id="customRolePermGrid"></div><div class="modal-actions"><button class="btn-cancel" onclick="closeModal('customRoleModal')">Cancel</button><button class="btn-save" onclick="saveCustomRole()">💾 Save Role</button></div></div>
+</div>
+
+<div class="modal-overlay" id="securitySettingsModal">
+  <div class="modal-box" style="width:500px;"><h3>🔐 Security Settings</h3><p class="msub">Configure login security policies for the admin panel.</p><label>Maximum Login Attempts Per Day</label><input type="number" id="maxLoginAttempts" min="1" max="50" value="5" placeholder="e.g. 5"><p style="font-size:12px;color:#64748b;margin-top:4px;">Users exceeding this limit will be blocked from logging in for 24 hours.</p><label style="margin-top:16px;display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="enableSessionTimeout" onchange="toggleSessionTimeout()"> Enable Session Timeout</label><label style="margin-top:12px;">Session Timeout (minutes)</label><input type="number" id="sessionTimeoutMinutes" min="5" max="480" value="30" placeholder="e.g. 30" disabled><p style="font-size:12px;color:#64748b;margin-top:4px;">Sessions will automatically expire after this duration of inactivity.</p><div class="modal-actions"><button class="btn-cancel" onclick="closeModal('securitySettingsModal')">Cancel</button><button class="btn-save" onclick="saveSecuritySettings()">💾 Save Settings</button></div></div>
+</div>
+
+<!-- JS FILES — load in dependency order -->
+<script src="core.js"></script>
+<script src="login.js"></script>
+<script src="dashboard.js"></script>
+<script src="staff.js"></script>
+<script src="idcards.js"></script>
+<script src="attendance.js"></script>
+<script src="salary.js"></script>
+<script src="branches.js"></script>
+<script src="admins.js"></script>
+<script src="admininfo.js"></script>
+<script src="reports.js"></script>
+<script src="rolesaccess.js"></script>
+</body>
+</html>
